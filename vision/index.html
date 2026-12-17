@@ -1,16 +1,43 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><base href="../">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Machine Vision | flux10x AI Systems</title>
-<meta name="theme-color" content="#060b10">
-<meta name="description" content="Explore the flux10x virtual factory. Operate an industrial robot and try interactive machine vision and CNC demonstrations.">
-<link rel="icon" href="assets/flux10x-logo.svg">
-<link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/factory.css">
-</head><body data-demo="vision">
-<noscript>Enable JavaScript to use the factory.</noscript>
-<script src="stations.js"></script>
-<script src="assets/three.bundle.js"></script>
-<script src="assets/factory.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuse box inspection | flux10x AI Systems</title>
+<link rel="icon" href="../assets/flux10x-logo.svg">
+<link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="vision.css">
+</head><body>
+<header><a href="../index.html" class="brand"><img alt="" src="../assets/flux10x-logo.svg"><div>flux10x <span>AI Systems</span><small>machine to meaning</small></div></a>
+<nav><a href="../index.html">← Factory floor</a><a href="../robot/index.html">Robot</a><a href="../cnc/index.html">CNC</a></nav></header>
+<main>
+<div class="title"><div><div class="tag">Station 02 &nbsp; / &nbsp; Machine vision</div><h1>Fuse box inspection</h1></div><div class="tools"><button id="logs"><span class="long">Inspection </span>Log <span id="total">0</span></button><button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg></button></div></div>
+<div class="layout">
+<div class="cell card">
+<div class="line top"><div class="badge">Simulated line</div><div class="tools"><button id="labels" aria-pressed="true">Labels</button><button id="home">Fit view</button></div></div>
+<div id="stage"><div id="fallback" hidden>3D view requires WebGL. The camera and inspection controls still work.</div></div>
+<div class="caption"><div class="line"><span id="phase">Ready for sorting</span><span id="part"></span></div>
+<div class="track"><i></i><i></i><i></i></div></div>
+<div class="actions"><button class="primary" id="demo"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><span id="demoText">Play demo</span></button><button id="play">Run line</button><button id="step">Next part</button><button id="clear" title="Reset line and log" aria-label="Reset line and log"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></div>
+</div>
+<div class="side card">
+<div class="camera">
+<div class="line"><b>Camera 01</b><span class="tag">Top view</span></div>
+<div class="photo"><canvas id="shot" width="600" height="350" role="img" aria-label="Simulated image of eight fuse slots"></canvas><i></i></div>
+<div class="line verdict"><strong id="result"></strong><span id="score"></span></div>
+<div id="reason" aria-live="polite"></div><div id="evidence"></div>
+</div>
+<div class="quick"><label for="sample">Test a part</label>
+<select id="sample"><option value="good">Correct</option><option value="missing">Missing fuse</option><option value="wrong">Wrong colour</option><option value="swap">Swapped pair</option></select>
+<button id="adjust" aria-label="Adjust lighting and threshold" title="Inspection settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
+</div></div>
+<div class="strip"><div id="stats"></div></div>
+<dialog id="settings"><div class="line"><h2>Inspection settings</h2><button id="done">Done</button></div>
+<div class="line"><span id="queue"></span><b id="feedback"></b></div>
+<div class="ranges">
+<label>Ring light <output id="lightValue"></output><input aria-label="Ring light" id="light" type="range" min="0" max="100" value="80"></label>
+<label>Acceptance threshold <output id="limitValue"></output><input aria-label="Acceptance threshold" id="limit" type="range" min="50" max="100" value="90"></label>
+</div>
+<b>Expected layout</b><div id="slots"></div>
+</dialog>
+<dialog id="logDialog"><div class="line"><h2>Inspection log</h2><button id="closeLog">Close</button></div><p id="summary"></p><button id="export" disabled>Export CSV</button><div id="history"></div></dialog>
+</main>
+<script src="../assets/three.bundle.js"></script><script src="vision.js"></script>
 </body></html>
