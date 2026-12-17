@@ -81,5 +81,20 @@ window.stations = [
           "Track OEE, good-part counts and recurring stops by shift."]
       ]
     }
+  },
+  {
+    model: "plc", title: "PLC Panel", heading: ["PLC", "Control Panel"],
+    description: "Follow a cooling pump from start command to shutdown. Trace the first alarm back to the instrument that triggered it.",
+    url: "plc/index.html",
+    capabilities: {
+      title: "PLC & instrumentation",
+      question: "Which signal stopped the line first?",
+      groups: [
+        ["Alarm history", "Record the first trip and the events that followed it.", "Separate a blocked outlet from a low tank level or a lost sensor signal."],
+        ["Field instruments", "Trend pressure, flow, level and temperature alongside the pump command.", "Flag invalid sensor readings separately from real process changes."],
+        ["Drives & energy", "Compare drive frequency, motor current and delivered flow.", "Identify pumps drawing power while delivering little flow."],
+        ["PLC connectivity", "Map controller tags to equipment and production orders.", "Share time-stamped events with SCADA, maintenance and plant dashboards."]
+      ]
+    }
   }
 ];

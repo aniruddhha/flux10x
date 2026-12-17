@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLC control panel | flux10x AI Systems</title>
+<link rel="icon" href="../assets/flux10x-logo.svg"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="plc.css"></head>
+<body>
+<header><a class="brand" href="../index.html"><img src="../assets/flux10x-logo.svg" alt=""><div><b>flux10x</b> AI Systems<small>machine to meaning</small></div></a><nav><a href="../index.html">← Factory floor</a><a href="../robot/index.html">Robot</a><a href="../vision/index.html">Vision</a><a href="../cnc/index.html">CNC</a></nav></header>
+<div class="title"><div><small>STATION 04　 /　 COOLING WATER</small><h1>PLC control panel</h1></div><div class="tools"><button id="devices">Instruments</button><button id="log">Events <span id="num">0</span></button></div></div>
+<main>
+<div id="stage">
+<div id="views"><small>● SIMULATION</small><div><button data-view="both" aria-pressed="true">Overview</button><button data-view="cabinet">Panel</button><button data-view="plant">Process</button></div></div>
+<div id="scene"><div id="fallback" hidden>3D requires WebGL. Use Instruments to inspect the signals.</div></div>
+<div id="status" role="status"><b id="state"></b><span id="why"></span><button id="trace" hidden>Trace trip</button></div>
+</div>
+<div class="controls">
+<button id="run">▷ Start pump</button>
+<select id="fault" aria-label="Process condition"><option value="">Normal</option><option value="block">Blocked outlet</option><option value="low">Low water level</option><option value="fan">Cooling fan failure</option><option value="sensor">Sensor signal lost</option><option value="stop">Emergency stop</option></select>
+<label>Speed <output id="targetHz">42 Hz</output><input id="speed" type="range" min="25" max="50" value="42" aria-label="Drive speed reference in hertz"></label>
+<button id="reset">Reset</button>
+</div></main>
+<footer id="metrics"></footer>
+<dialog aria-labelledby="name"><div class="row"><h2 id="name"></h2><button id="close">Close</button></div><div id="content"></div></dialog>
+<script src="../assets/three.bundle.js"></script><script src="model.js"></script><script src="plc.js"></script></body></html>

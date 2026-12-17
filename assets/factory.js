@@ -224,7 +224,15 @@ box(hall,dark,0,4,-8,8,8,.24);box(hall,glass,0,4.35,-7.85,7.65,3.55,.08)
  }
 }
 batch(building)
-const models={robot,vision,cnc}
+function plc(p){
+ const unit=window.buildPLC(p,true)
+ p.scale.setScalar(.448)
+ const animate=t=>unit.update({run:true,hz:42,pressure:3.2,flow:84,temp:30,level:72,amps:6.4,state:'RUN',fault:'',t})
+ animate(0)
+ batch(unit.cabinet)
+ return animate
+}
+const models={robot,vision,cnc,plc}
 for(let [i,item] of items.entries()){
  let bay=group(scene,i*pitch),deck=group(bay),model=group(bay,0,.221)
  shadow(bay,0,.009,0,7,5.8)
