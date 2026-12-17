@@ -1,16 +1,51 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><base href="../">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CNC Milling | flux10x AI Systems</title>
-<meta name="theme-color" content="#060b10">
-<meta name="description" content="Explore the flux10x virtual factory. Operate an industrial robot and try interactive machine vision and CNC demonstrations.">
-<link rel="icon" href="assets/flux10x-logo.svg">
-<link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/factory.css">
-</head><body data-demo="cnc">
-<noscript>Enable JavaScript to use the factory.</noscript>
-<script src="stations.js"></script>
-<script src="assets/three.bundle.js"></script>
-<script src="assets/factory.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forged flange machining | flux10x AI Systems</title>
+<link rel="icon" href="../assets/flux10x-logo.svg"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="cnc.css">
+</head><body>
+<header><a class="brand" href="../index.html"><img src="../assets/flux10x-logo.svg" alt=""><div><b>flux10x</b> AI Systems<small>machine to meaning</small></div></a>
+<nav><a href="../index.html">← Factory floor</a><a href="../robot/index.html">Robot</a><a href="../vision/index.html">Vision</a></nav></header>
+<div class="title"><div><small>STATION 03　 /　 CNC MACHINING</small><h1>Forged steel flange</h1></div><button id="info">Cycle details</button></div>
+<main>
+<section class="cell">
+<div id="view"><div class="bar"><span>● SIMULATION</span><div><button id="top">Top view</button><button id="fit">Fit view</button></div></div>
+<div id="fallback" hidden>WebGL unavailable. Follow the toolpath on the bolt circle.</div>
+<div id="section" hidden>
+<svg viewBox="0 0 176 86" role="img" aria-label="Cross section of a through hole and the incomplete hole">
+<defs><pattern id="steel" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#b2c9db" stroke-width="1.5"/></pattern></defs>
+<g fill="#354959" stroke="#94b2c5"><path d="M6 28H29V63H6ZM53 28H76V63H53Z"/><path id="profile"/></g>
+<g fill="url(#steel)"><path d="M6 28H29V63H6ZM53 28H76V63H53Z"/><use href="#profile"/></g>
+<path d="M29 28V63M53 28V63" stroke="#77efc5" stroke-width="2"/>
+<path id="floor" fill="none" stroke="#ff8779" stroke-width="2.5"/>
+<g font-size="12" font-family="Space,Arial" font-weight="600" text-anchor="middle"><text x="41" y="17" fill="#77efc5">Through</text><text x="135" y="17" fill="#ff9788" id="faultNo"></text><text x="41" y="79" fill="white">16 mm</text><text id="travel" x="135" y="79" fill="#ff9788"></text></g></svg></div>
+<div class="status"><b id="phase"></b><small id="time"></small></div></div>
+<div class="controls">
+<input id="seek" type="range" min="0" max="80" step=".1" value="0" aria-label="Cycle position">
+<button id="play">▷ Play demo</button><button id="reset">Reset</button>
+<select id="speed" aria-label="Playback speed"><option>1×</option><option selected>4×</option><option>8×</option></select>
+<select id="condition" aria-label="Machining condition"><option value="normal">Normal</option><option value="break">Drill break</option><option value="depth">Shallow hole</option></select>
+<button id="full" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button>
+</div>
+</section>
+<section class="side">
+<div class="plan"><div class="row"><b>Bolt circle</b><small id="count"></small></div><canvas width="570" height="450" id="map" aria-label="Top view of the six-hole drilling sequence"></canvas></div>
+<div class="compare"><div class="row"><b>Toolpath</b><small id="total"></small></div>
+<div class="routes"><button id="base">Original</button><button id="short">Shorter</button></div>
+<div class="meter"><i></i><i id="loss"></i></div><div class="row legend"><span id="cutLabel">Cutting 48 s</span><span id="air"></span></div>
+<div id="gain" role="status"></div></div>
+</section>
+</main>
+<footer><div>Spindle<strong id="rpm"></strong></div><div>Feed<strong id="feed"></strong></div><div>Load<strong id="load"></strong></div><canvas id="trace" width="500" height="100" aria-label="Simulated spindle load history"></canvas><div>Spindle on<strong id="on"></strong></div><div>In cut<strong id="cut"></strong></div></footer>
+<dialog><div class="row"><h2>Cycle details</h2><button id="close">Close</button></div>
+<p>A faced forging with a pre-machined centre bore is clamped for drilling. The simulation checks for six through holes. Hole numbers follow the selected drilling order.</p>
+<div id="detailView"></div><p id="report"></p><b>Normal cycle comparison</b>
+<table><thead><tr><th>Simulated time</th><th>Original</th><th>Shorter</th></tr></thead><tbody>
+<tr><td>Cutting</td><td>48 s</td><td>48 s</td></tr>
+<tr><td>Approach & retract</td><td>12 s</td><td>12 s</td></tr>
+<tr><td>Between holes</td><td>20 s</td><td>10 s</td></tr>
+<tr><td>Spindle on</td><td>80 s</td><td>70 s</td></tr>
+<tr><td>Time in cut</td><td>60%</td><td>68.6%</td></tr></tbody></table>
+<p>The shorter route visits adjacent holes. The original crosses the flange. The model assigns 4 seconds per long move and 2 per short move.</p>
+<p><b>At 360 pieces, that frees 1 spindle hour.</b> Loading, setup and tool changes are excluded. Timing and sensor values are illustrative. This simulation has no machine connection.</p></dialog>
+<script src="../assets/three.bundle.js"></script><script src="cnc.js"></script>
 </body></html>
