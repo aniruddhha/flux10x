@@ -1,6 +1,6 @@
 # flux10x AI Systems · Virtual Factory
 
-Release 1.0.0 | Static HTML, CSS and JavaScript | No build required
+Release 1.1.0 | Static HTML, CSS and JavaScript | No build required
 
 ## Preview on a Mac
 
@@ -29,12 +29,18 @@ git remote -v
 git status
 git switch main
 git pull --ff-only
-unzip -o ~/Downloads/flux10x-factory.zip
+unzip -o ~/Downloads/flux10x-factory-v1.1.0.zip
 git add index.html stations.js assets robot vision cnc README.md
 git diff --cached --stat
 git commit -m "Update virtual factory and simulators"
 git push origin main
 ```
+
+## Machine capabilities in 1.1.0
+
+Select a station and choose Explore capabilities. The machine keeps moving unless paused. Opening the panel stops the guided tour so it stays on the selected machine. Press Escape, click outside the panel or use its close button to return. The button at the bottom launches the selected station.
+
+To edit copy, change description and capabilities in stations.js. Each group is an array with its heading first and the bullet points after it. Only the first group opens initially. A new station without a capabilities field retains its launch button. Style the panel in assets/capabilities.css. The services described are separate from the browser simulations.
 
 ## Maintenance
 
@@ -63,7 +69,7 @@ Use a path relative to the factory root without a leading slash. Reuse robot, vi
 To create an updated ZIP from all committed files in your local repository, run this from the repository root.
 
 ```bash
-git archive --format=zip -o ~/Desktop/flux10x-factory.zip HEAD
+git archive --format=zip -o ~/Desktop/flux10x-factory-v1.1.0.zip HEAD
 ```
 
 The robot uses illustrative dimensions and motion limits. Vision uses simulated scores. CNC shows a nominal toolpath and feed rate. These are browser demonstrations without live machine connections. The vision and CNC pages share the factory engine. Robot pose recordings last for the current page session and can be exported as JSON before navigating away.

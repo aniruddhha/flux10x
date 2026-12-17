@@ -267,10 +267,73 @@ function tourUI(){
 function playUI(){
  $('motion').innerHTML=icon(paused?'tour':'motion');$('motion').title=paused?'Resume animation':'Pause animation';$('motion').setAttribute('aria-label',$('motion').title);$('run').textContent=paused?'Resume':'Pause'
 }
+const panel=document.createElement('dialog')
+let panelTarget=0, panelShift=0, panelWidth=0
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+if(!mode){
+ const actions=document.createElement('div')
+ actions.id='stationActions'
+ $('launch').before(actions)
+ actions.append($('launch'))
+ actions.insertAdjacentHTML('beforeend','<button id="explore" aria-haspopup="dialog" aria-controls="capPanel">Explore capabilities</button>')
+ panel.id='capPanel'
+ panel.setAttribute('aria-labelledby','capTitle')
+ panel.innerHTML=`<div id="capHead"><span id="capLabel"></span>
+  <button id="capClose" autofocus class="circle" aria-label="Close capabilities"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div id="capBody"><h2 id="capTitle"></h2><div id="capQuestion"></div><div id="capGroups"></div></div>
+ <div id="capFoot"><a id="capLaunch"></a></div>`
+ document.body.append(panel)
+ const measure=()=>{if(panel.open)panelWidth=panel.offsetWidth/innerWidth}
+ new ResizeObserver(measure).observe(panel)
+ const close=()=>{panel.close();panelTarget=0;$('app').classList.remove('reading');$('explore').focus({preventScroll:true})}
+ $('capClose').onclick=close
+ panel.oncancel=e=>{e.preventDefault();close()}
+ panel.onclick=e=>{
+  if(e.target!==panel)return
+  const r=panel.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientY<r.top)close()
+ }
+ $('explore').onclick=()=>{
+  const data=items[index].capabilities
+  if(!data)return
+  tour=false;tourUI()
+  $('capLabel').textContent='Station '+fmt(index)+' / Capabilities'
+  $('capTitle').textContent=data.title
+  $('capQuestion').textContent=data.question
+  $('capLaunch').href=items[index].url
+  $('capLaunch').innerHTML=$('launch').innerHTML
+  $('capGroups').replaceChildren()
+  data.groups.forEach(([name,...points],i)=>{
+   const h=document.createElement('h3'),trigger=document.createElement('button'),list=document.createElement('ul')
+   list.id='capItems'+i
+   trigger.textContent=name
+   trigger.setAttribute('aria-controls',list.id)
+   trigger.setAttribute('aria-expanded',i===0)
+   list.hidden=i!==0
+   for(const point of points){const li=document.createElement('li');li.textContent=point;list.append(li)}
+   trigger.onclick=()=>{
+    const expand=list.hidden
+    for(const b of $('capGroups').querySelectorAll('button')){
+     const shown=b===trigger&&expand
+     b.setAttribute('aria-expanded',shown)
+     $(b.getAttribute('aria-controls')).hidden=!shown
+    }
+    trigger.scrollIntoView({block:'nearest'})
+    const body=$('capBody')
+    if(expand&&list.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom)
+      body.scrollTop+=trigger.getBoundingClientRect().top-body.getBoundingClientRect().top
+   }
+   h.append(trigger);$('capGroups').append(h,list)
+  })
+  panel.showModal();measure();$('capBody').scrollTop=0
+  $('app').classList.add('reading');panelTarget=1
+ }
+}
+
 function choose(i,auto=false){
  drag=null;if(!auto)tour=false
  tourUI();elapsed=0;demo=false;$('app').classList.remove('working')
- index=(i+total)%total;let item=items[index]
+ index=(i+total)%total;let item=items[index];if(!mode)$('explore').hidden=!item.capabilities
  from=X;ox=angle;oy=tilt;startZoom=zoom;progress=paused?1:0;if(paused){X=index*pitch;angle=.28;tilt=.155;zoom=1}
  $('tag').textContent='Station '+fmt(index)+'  /  '+(item.model==='robot'?'Simulator':'Interactive demo')
  $('name').replaceChildren(item.heading[0]+' ',document.createElement('br'),item.heading[1])
@@ -305,7 +368,7 @@ $('sound').onclick=async()=>{
  }else if(audio.state==='running')await audio.suspend();else await audio.resume()
  const playing=audio.state==='running';$('sound').innerHTML=icon(playing?'audio':'sound');$('sound').classList.toggle('on',playing)
 }
-window.onkeydown=e=>{if(mode){if(e.key==='Escape')$('exit').click();return}if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')choose(index+1);if(e.key==='ArrowLeft')choose(index-1);if(e.key==='Escape')choose(index)}
+window.onkeydown=e=>{if(panel.open)return;if(mode){if(e.key==='Escape')$('exit').click();return}if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')choose(index+1);if(e.key==='ArrowLeft')choose(index-1);if(e.key==='Escape')choose(index)}
 tourUI();playUI()
 const initial=mode?items.findIndex(item=>item.model===mode):0
 choose(initial)
@@ -336,10 +399,16 @@ key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.008
 building.traverse(o=>o.castShadow=false);floor.castShadow=false
 scene.add(key.target)
 let mobile,ratio
+function projectCamera(){
+ const w=view.clientWidth,h=view.clientHeight
+ const x=mobile?0:-.165+panelShift*(.165+panelWidth/2)
+ const y=mobile?.193+panelShift*.09:-.036+panelShift*.036
+ cam.setViewOffset(w,h,w*x,h*y,w,h)
+}
 function size(){
  let w=view.clientWidth,h=view.clientHeight;ratio=w/h;mobile=(w<=760||ratio<=1)&&h>510
  render.setPixelRatio(Math.min(1.55,devicePixelRatio,Math.sqrt(2100000/(w*h))));render.setSize(w,h,false)
- cam.fov=40;cam.aspect=ratio;cam.setViewOffset(w,h,mobile?0:-w*.165,mobile?h*.193:-h*.036,w,h);cam.updateProjectionMatrix()
+ cam.fov=40;cam.aspect=ratio;projectCamera()
 }
 size();new ResizeObserver(size).observe(view)
 cv.onpointerdown=e=>{if(progress<1)return;drag=[e.clientX,e.clientY,angle,tilt];cv.setPointerCapture(e.pointerId);tour=false;tourUI()}
@@ -356,6 +425,11 @@ cv.onwheel=e=>{zoom=T.MathUtils.clamp(zoom+e.deltaY*.00065,.78,1.42)}
 let extra=mode==='cnc'?.21:0,last=performance.now()
 function frame(now){
  const dt=Math.min(.33,(now-last)/1000);last=now
+ if(panelShift!==panelTarget||panel.open){
+  panelShift+=(panelTarget-panelShift)*(reduceMotion.matches?1:1-Math.exp(-dt*9))
+  if(Math.abs(panelTarget-panelShift)<.001)panelShift=panelTarget
+  projectCamera()
+ }
  if(!paused){elapsed+=dt;if(tour&&elapsed>8)choose(index+1,true)}
  if(progress<1||paused&&X!==index*pitch){
  progress=paused?1:Math.min(1,progress+dt/1.65);let f=progress**2*(3-2*progress)
@@ -372,6 +446,9 @@ function frame(now){
  extra+=((items[index].model==='cnc'?.21:0)-extra)*(paused?1:Math.min(1,dt*4))
  let travel=Math.sin(progress*pi),theta=angle+(paused?0:Math.sin(elapsed*.34)*.064),phi=tilt+.13*travel+extra
  let dist=(mobile?Math.max(9.65,5.8/ratio):Math.max(6.39,8.65/ratio))*zoom+travel*2.5
+ dist=dist*(1-panelShift)+panelShift*(mobile?Math.max(13.8,6/ratio):Math.max(6.15,6.7/(ratio*(1-panelWidth))))
+ theta+=(.28-theta)*panelShift
+ phi+=(.18+extra-phi)*panelShift
  let center=V(X+.15,1.15,0)
  cam.position.copy(center).addScaledVector(V(Math.sin(theta)*Math.cos(phi),Math.sin(phi),Math.cos(theta)*Math.cos(phi)),dist)
  cam.lookAt(center);key.position.x=X+3;key.target.position.x=X;front.position.x=X;overhead.position.x=X;render.render(scene,cam);requestAnimationFrame(frame)
